@@ -12,11 +12,20 @@
 slack-webhook.txt
 
 # ─────────────────────────────────────────────
-#  Claude Code auth / state (NEVER commit)
-#  OAuth credentials live here — leaking them exposes your subscription
+#  Claude Code credentials / state (NEVER commit)
+#  OAuth 자격증명 유출 = 구독 노출.
+#  단, 프로젝트 .claude/skills·hooks 는 커밋 대상이므로 전체 무시하지 않고
+#  자격증명·로컬 상태 파일만 콕 집어 무시한다.
+#  (인증은 보통 홈 ~/.claude/ 에 있지만, 안전하게 프로젝트 쪽도 함께 차단)
 # ─────────────────────────────────────────────
-.claude/
+.claude/.credentials.json
+.claude/*.credentials.json
+.claude/history.jsonl
+.claude/todos/
+.claude/statsig/
+.claude/shell-snapshots/
 .claude.json
+.claude.json.backup
 .claude-container/
 **/.credentials.json
 
@@ -56,12 +65,18 @@ replay_pid*
 .kotlin/
 
 # ─────────────────────────────────────────────
-#  IDE
+#  IntelliJ IDEA
+#  개인 프로젝트: .idea 전체를 무시.
+#  (팀 공유 시 아래에서 !.idea/codeStyles 등으로 선택 커밋 가능)
 # ─────────────────────────────────────────────
 .idea/
 *.iml
 *.ipr
 *.iws
+
+# ─────────────────────────────────────────────
+#  Other editors
+# ─────────────────────────────────────────────
 .vscode/
 *.swp
 *.swo
