@@ -1,0 +1,88 @@
+# ─────────────────────────────────────────────
+#  Secrets & environment
+# ─────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+**/secrets/
+*.pem
+*.key
+
+# Slack webhook / tokens accidentally saved to file
+slack-webhook.txt
+
+# ─────────────────────────────────────────────
+#  Claude Code auth / state (NEVER commit)
+#  OAuth credentials live here — leaking them exposes your subscription
+# ─────────────────────────────────────────────
+.claude/
+.claude.json
+.claude-container/
+**/.credentials.json
+
+# ─────────────────────────────────────────────
+#  Runtime data (shared volume ./data)
+#  Generated each night: articles, analysis, reports, flags, SQLite
+# ─────────────────────────────────────────────
+data/
+!data/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.ready
+*.failed
+*.done
+
+# ─────────────────────────────────────────────
+#  Gradle / Kotlin / JVM
+# ─────────────────────────────────────────────
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+out/
+bin/
+*.class
+*.log
+*.jar
+!gradle-wrapper.jar
+hs_err_pid*
+replay_pid*
+
+# Kotlin
+.kotlin/
+
+# ─────────────────────────────────────────────
+#  IDE
+# ─────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# ─────────────────────────────────────────────
+#  Docker
+# ─────────────────────────────────────────────
+# compose override for local tweaks (keep base compose committed)
+docker-compose.override.yml
+
+# ─────────────────────────────────────────────
+#  Monitoring runtime state
+#  Provisioning files ARE committed; runtime storage is not
+# ─────────────────────────────────────────────
+monitoring/prometheus/data/
+monitoring/grafana/data/
+grafana.db
+
+# ─────────────────────────────────────────────
+#  OS junk
+# ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
