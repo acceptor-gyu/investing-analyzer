@@ -25,9 +25,9 @@ DONE = {
 }
 
 
-def http_error(status, code="x"):
+def http_error(status, code="x", wait=None):
     body = io.BytesIO(json.dumps({"error": {"code": code, "message": "비밀"}}).encode())
-    return urllib.error.HTTPError("https://x", status, "x", {}, body)
+    return urllib.error.HTTPError("https://x", status, "x", {"Retry-After": wait} if wait else {}, body)
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_gemini_retries_temporary_errors(fake_post):
     assert len(calls) == 3
 
 
-@pytest.mark.parametrize("error", [http_error(429, "quota_exceeded"), http_error(400)])
+@pytest.mark.parametrize("error", [http_error(429, "too_many_requests", "62939"), http_error(429, "quota_exceeded"), http_error(400)])
 def test_gemini_does_not_retry_permanent_errors(fake_post, error):
     calls = fake_post(gemini, error)
     with pytest.raises(EngineError) as caught:

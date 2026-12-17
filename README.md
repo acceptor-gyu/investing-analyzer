@@ -167,7 +167,8 @@ deploy/schedule.sh uninstall    # 해제
 | `Ollama 호출 실패: HTTP Error 404` | `ollama pull gemma4:12b-it-qat`로 모델 설치 |
 | `Ollama 를 시작할 수 없음` | Ollama 설치 여부 확인 |
 | `디스크 여유가 ... 로컬 분석을 멈춤` | 디스크를 비우거나 앱을 닫아 스왑을 줄임 |
-| `Gemini 호출 실패: HTTP 429` | 무료 한도 초과. 시간을 두고 다시 실행하거나 다른 모델로 변경 |
+| `Gemini 호출 실패: HTTP 429` | 요청이 너무 잦음. 시간을 두고 다시 실행 |
+| `Gemini 하루 무료 한도 초과` | 초기화된 뒤 실행하거나 다른 모델로 변경. `gemini-4-hydrogen`은 2026년 12월 기준 하루 20회이며 브리핑 한 번에 5~10회 사용 |
 | `Gemini 호출 실패: HTTP 503` | Google 서버 혼잡. 나중에 다시 실행 |
 
 ## 구조

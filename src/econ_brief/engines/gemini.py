@@ -8,6 +8,7 @@ from .base import EngineError, post_json
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 API_REVISION = "2026-05-20"
 RETRY_DELAYS = (15, 30, 60, 120)
+MAX_WAIT = 300
 
 
 def build_payload(settings, messages, schema):
@@ -34,6 +35,14 @@ def error_code(error):
         return "unknown"
 
 
+def retry_after(error):
+    """서버가 알려준 대기 시간(초). 없거나 읽을 수 없으면 0."""
+    try:
+        return int(error.headers.get("Retry-After") or 0)
+    except ValueError:
+        return 0
+
+
 def chat(settings, messages, schema):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
@@ -47,11 +56,15 @@ def chat(settings, messages, schema):
             break
         except urllib.error.HTTPError as error:
             code = error_code(error)
-            # 하루 한도 초과는 기다려도 풀리지 않는다.
+            wait = retry_after(error)
+            # 하루 한도 초과도 분당 한도와 같은 429 로 오지만 대기 시간이 몇 시간이다.
+            if error.code == 429 and wait > MAX_WAIT:
+                raise EngineError(f"Gemini 하루 무료 한도 초과, 약 {wait / 3600:.0f}시간 뒤 초기화") from error
             temporary = error.code in (408, 429) or error.code >= 500
             if delay is None or not temporary or code == "quota_exceeded":
                 raise EngineError(f"Gemini 호출 실패: HTTP {error.code} ({code})") from error
             settings["retries"] = settings.get("retries", 0) + 1
+            delay = max(delay, wait)
             print(f"[재시도] Gemini HTTP {error.code} ({code}), {delay}초 대기")
         except (OSError, ValueError) as error:
             if delay is None:

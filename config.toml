@@ -28,6 +28,8 @@ exclude_sources = ["매일경제"]
 
 # 일주일 비교 시험. 위에서부터 실행하고, 브리핑은 성공한 첫 번째 결과를 보낸다.
 [trial]
+# 12-18 아침은 전날 측정으로 Gemini 하루 한도를 이미 써서 성적에서 뺀다.
+start = 2026-12-19
 days = 7
 local_minutes = 30
 gemini_minutes = 15

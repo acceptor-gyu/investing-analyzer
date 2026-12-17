@@ -95,13 +95,13 @@ def to_record(started, runs, error=None):
     return {"started": started.isoformat(), "error": error, "runs": data}
 
 
-def load_history():
-    """날짜별 첫 아침 실행만 읽는다. 손으로 다시 돌린 결과가 성적을 바꾸지 않게 한다."""
+def load_history(start):
+    """시작일부터 날짜별 첫 아침 실행만 읽는다. 손으로 다시 돌린 결과가 성적을 바꾸지 않게 한다."""
     days = {}
     for path in sorted(TRIAL_DIR.glob("20*.json")):
         record = json.loads(path.read_text())
         started = datetime.fromisoformat(record["started"])
-        if started.hour in MORNING:
+        if started.date() >= start and started.hour in MORNING:
             days.setdefault(started.date(), record)
     return days
 
@@ -172,9 +172,9 @@ def main():
     parser.add_argument("--test", action="store_true", help="시험 성적에 넣지 않고 발송도 하지 않음")
     args = parser.parse_args()
     config = load_config()
-    target = config["trial"]["days"]
+    target, start = config["trial"]["days"], config["trial"]["start"]
     if args.command == "report":
-        print(format_summary(load_history(), target))
+        print(format_summary(load_history(start), target))
         return
 
     started = datetime.now(KST)
@@ -205,7 +205,7 @@ def main():
     report = f"⚠️ 시험 실행 실패: {error}" if error else "오늘 결과\n" + format_today(record)
     if not error and not any(run["ok"] for run in runs):
         report = "⚠️ 모든 방식이 실패해 오늘 브리핑이 없습니다.\n" + report
-    report += "\n\n" + format_summary(load_history(), target)
+    report += "\n\n" + format_summary(load_history(start), target)
     print(report, flush=True)
     deliver(webhook, text_message(report))
 

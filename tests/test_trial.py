@@ -1,6 +1,6 @@
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 
@@ -114,7 +114,8 @@ def test_history_uses_first_morning_run_and_tracks_streak(world):
     write("2026-12-18-0800", "2026-12-18T08:00:00", True)  # 같은 날 재실행
     write("2026-12-19-2200", "2026-12-19T22:00:00", True)  # 아침이 아님
     write("2026-12-20-0630", "2026-12-20T06:30:00", True)
-    days = trial.load_history()
+    write("2026-12-17-0630", "2026-12-17T06:30:00", True)  # 시작 전
+    days = trial.load_history(date(2026, 12, 18))
     item = trial.summarize(days)["m"]
     assert (item["ok"], item["days"], item["streak"]) == (1, 2, 1)
     assert "실행되지 않은 날 1일" in trial.format_summary(days, 7)
