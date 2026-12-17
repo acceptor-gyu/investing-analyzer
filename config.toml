@@ -1,0 +1,92 @@
+[collect]
+max_age_hours = 24
+max_per_sector = 12
+# 한 매체가 분야를 독차지하지 않도록 먼저 이만큼만 뽑고, 남는 자리를 채운다.
+max_per_source = 5
+
+# 로컬 버전: 이 Mac 의 Ollama
+[engines.local]
+model = "gemma4:12b-it-qat"
+url = "http://127.0.0.1:11434"
+num_ctx = 8192
+num_predict = 1500
+timeout_seconds = 300
+# 실행 중 스왑이 늘어 디스크가 가득 차는 것을 막는다.
+min_free_gb = 6
+exclude_sources = []
+
+# 클라우드 버전: GitHub Actions + Gemini 무료 티어
+[engines.gemini]
+# 2일 측정에서 유일하게 하루치를 모두 끝내고 인용도 전부 일치했다.
+model = "gemini-4-hydrogen"
+thinking_level = "low"
+# 추론 토큰까지 포함될 수 있어 넉넉하게 둔다.
+max_output_tokens = 4096
+timeout_seconds = 120
+# 무료 티어 입력은 Google 제품 개선에 쓰일 수 있다. 매일경제 llms.txt 는 모델 학습을 금지한다.
+exclude_sources = ["매일경제"]
+
+# 일주일 비교 시험. 위에서부터 실행하고, 브리핑은 성공한 첫 번째 결과를 보낸다.
+[trial]
+days = 7
+local_minutes = 30
+gemini_minutes = 15
+
+[[trial.candidates]]
+engine = "local"
+model = "gemma4:12b-it-qat"
+
+[[trial.candidates]]
+engine = "gemini"
+model = "gemini-4-hydrogen"
+
+[[trial.candidates]]
+engine = "gemini"
+model = "gemini-3.5-flash-lite"
+
+[[trial.candidates]]
+engine = "gemini"
+model = "gemini-3.8-flash"
+
+[[feeds]]
+source = "연합인포맥스"
+url = "https://news.einfomax.co.kr/rss/allArticle.xml"
+
+[[feeds]]
+source = "매일경제"
+url = "https://www.mk.co.kr/rss/30100041/"
+
+[[feeds]]
+source = "매일경제"
+url = "https://www.mk.co.kr/rss/50200011/"
+
+[[feeds]]
+source = "토큰포스트"
+url = "https://www.tokenpost.kr/rss"
+
+[[feeds]]
+source = "Yahoo Finance"
+url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA,TSM,MU,005930.KS&region=US&lang=en-US"
+
+[[feeds]]
+source = "Yahoo Finance"
+url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=BTC-USD,ETH-USD&region=US&lang=en-US"
+
+[[feeds]]
+source = "Yahoo Finance"
+url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5ETNX,KRW%3DX&region=US&lang=en-US"
+
+[[feeds]]
+source = "Yahoo Finance"
+url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=XOM,CVX,CL%3DF&region=US&lang=en-US"
+
+[[feeds]]
+source = "Yahoo Finance"
+url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=AAPL,MSFT,GOOGL,AMZN,META&region=US&lang=en-US"
+
+[sectors]
+"반도체" = ["반도체", "삼성전자", "SK하이닉스", "하이닉스", "엔비디아", "마이크론", "TSMC", "HBM", "D램", "낸드", "파운드리", "semiconductor", "semiconductors", "chip", "chips", "chipmaker", "chipmakers", "Nvidia", "Micron", "AMD", "Intel", "Broadcom", "ASML"]
+"암호화폐" = ["암호화폐", "가상자산", "가상화폐", "비트코인", "이더리움", "스테이블코인", "리플", "솔라나", "crypto", "cryptocurrency", "bitcoin", "BTC", "ethereum", "ether", "ETH", "stablecoin", "stablecoins", "Coinbase"]
+"금리/환율" = ["금리", "환율", "국채", "국고채", "한국은행", "한은", "금통위", "연준", "FOMC", "원화", "달러-원", "달러-엔", "Fed", "Federal Reserve", "interest rate", "interest rates", "rate cut", "rate cuts", "rate hike", "rate hikes", "Treasury", "Treasuries", "yields", "BOJ", "ECB"]
+"에너지" = ["유가", "원유", "국제유가", "WTI", "브렌트유", "천연가스", "정유", "석유", "OPEC", "원전", "태양광", "풍력", "crude", "oil", "Brent", "natural gas", "LNG", "Exxon", "Chevron", "refinery", "refiners"]
+"빅테크" = ["빅테크", "애플", "마이크로소프트", "구글", "알파벳", "아마존", "메타", "테슬라", "오픈AI", "Apple", "Microsoft", "Google", "Alphabet", "Amazon", "Meta", "Tesla", "OpenAI", "Big Tech"]

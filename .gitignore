@@ -33,7 +33,9 @@ slack-webhook.txt
 #  Runtime data (shared volume ./data)
 #  Generated each night: articles, analysis, reports, flags, SQLite
 # ─────────────────────────────────────────────
-data/
+#  Git 은 디렉토리를 통째로 제외하면 그 안의 파일을 ! 로 되살릴 수 없다.
+#  .gitkeep 을 커밋하려면 반드시 `data/*` 여야 한다 (`data/` 아님).
+data/*
 !data/.gitkeep
 *.db
 *.db-journal
@@ -46,18 +48,25 @@ data/
 *.done
 
 # ─────────────────────────────────────────────
+#  Python
+# ─────────────────────────────────────────────
+.venv/
+__pycache__/
+.pytest_cache/
+
+# ─────────────────────────────────────────────
 #  Gradle / Kotlin / JVM
 # ─────────────────────────────────────────────
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
 !**/src/**/build/
 out/
 bin/
 *.class
 *.log
 *.jar
-!gradle-wrapper.jar
+# 되살리기 규칙은 반드시 *.jar 뒤에 온다 (뒤에 오는 패턴이 이긴다)
+!gradle/wrapper/gradle-wrapper.jar
 hs_err_pid*
 replay_pid*
 

@@ -1,0 +1,41 @@
+name: econ-brief
+
+on:
+  schedule:
+    # 정각은 지연이 잦아 피한다. Mac 의 06:30 시험과 무료 한도를 다투지 않게 늦춘다.
+    - cron: "47 7 * * *"
+      timezone: "Asia/Seoul"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check-feeds 는 수집 건수만 확인한다 (키 불필요, 발송 없음)"
+        type: choice
+        options: [check-feeds, send]
+        default: check-feeds
+
+permissions:
+  contents: read
+
+concurrency:
+  group: econ-brief
+
+jobs:
+  brief:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --no-dev
+      # 공개 저장소의 로그에 남으므로 --dry-run 을 여기서 쓰지 않는다.
+      - name: 수집 확인
+        if: inputs.mode == 'check-feeds'
+        run: uv run --no-sync python -m econ_brief --engine gemini --check-feeds
+      - name: 분석과 발송
+        if: inputs.mode != 'check-feeds'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: uv run --no-sync python -m econ_brief --engine gemini
